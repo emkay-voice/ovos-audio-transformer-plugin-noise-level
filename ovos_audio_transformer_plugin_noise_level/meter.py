@@ -101,6 +101,7 @@ class Limit:
         self.levels = bool(levels)
         self.loud = False
         self.loud_seconds = 0
+        self.told = 0           # loud_seconds when it was last said to be loud
         self._last = deque(maxlen=self.hold + 1)
 
     def second(self, db: float) -> Optional[str]:

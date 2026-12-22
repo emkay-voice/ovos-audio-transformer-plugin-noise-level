@@ -11,14 +11,14 @@ It says nothing by itself. [Inside Voice](https://github.com/emkay-voice/ovos-sk
 
 - While the listener waits for the wake word, OVOS hands the room audio to audio transformers. This one turns each bit of it into one number, how loud it was, and drops the audio. Nothing is recorded, kept or sent.
 - What it keeps is how often the room has been how loud (one number per decibel) and the calibration, in a small JSON file in OVOS' data folder (`~/.local/share/mycroft/noise-level/noise-level.json`).
-- It is only loaded when you name it in the listener's settings (see [Setup](#setup)).
+- It is only loaded when you name it in the settings (see [Setup](#setup)).
 
 ## How it measures
 
 - **As ears hear it.** The sound is A-weighted, as on a sound level meter, so a rumbling ventilator counts less than voices.
 - **One number a second.** *Too loud* means over the limit for `hold` of the last `hold + 1` seconds, so a door that slams doesn't count, but voices with small breaks do.
 - **Not itself.** It doesn't measure while the device speaks, records a question or plays something, nor for two seconds after.
-- **Light.** The work is one small sum as the audio arrives: about 0.2 ms for each second of sound on a PC. No threads and no timers, so it also runs in a browser (Pyodide, as in Emkay).
+- **Light.** The work is one small sum as the audio arrives: about 0.2 ms for each second of sound on a PC, and 0.3 ms in a browser. No threads and no timers, so it also runs in a browser (Pyodide, as in Emkay).
 
 ## Are the decibels right?
 
@@ -36,15 +36,15 @@ Name it in `mycroft.conf` (that is the opt-in):
 
 ```json
 {
-  "listener": {
-    "audio_transformers": {
-      "ovos-audio-transformer-plugin-noise-level": {}
-    }
+  "audio_transformers": {
+    "ovos-audio-transformer-plugin-noise-level": {}
   }
 }
 ```
 
-`"active": false` in the same place turns it off again. Its own settings go in the top-level `audio_transformers` section, under the same name:
+(On an older OpenVoiceOS the section belongs inside `"listener"`.)
+
+`"active": false` in the same place turns it off again, and its settings go there too:
 
 | key | default | |
 |---|---|---|

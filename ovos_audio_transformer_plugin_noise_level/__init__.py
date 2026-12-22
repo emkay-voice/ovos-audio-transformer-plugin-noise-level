@@ -53,7 +53,7 @@ def state_path() -> Path:
 class NoiseLevelPlugin(AudioTransformer):
     """Config (``audio_transformers.ovos-audio-transformer-plugin-noise-level``):
 
-    Being named in the listener's audio_transformers is the opt-in; "active": false turns it off.
+    Being named in that section is the opt-in; "active": false turns it off.
     tail_seconds: measuring waits this long after the device itself made sound, default 2.
     repeat_seconds: while it stays too loud, ovos.noise.loud is sent again this often, default 5.
     """
@@ -158,12 +158,14 @@ class NoiseLevelPlugin(AudioTransformer):
                 self._tell("level", wid, limit, db)
             if what in ("loud", "calm"):
                 self._tell(what, wid, limit, db)
-            elif what == "still" and (limit.loud_seconds - limit.hold) % self.repeat_seconds == 0:
-                self._tell("loud", wid, limit, db)
+            elif what == "still" and db > limit.limit_db and limit.loud_seconds - limit.told >= self.repeat_seconds:
+                self._tell("loud", wid, limit, db)      # not in a second that was quiet
         if time.monotonic() - self._saved > SAVE_EVERY:
             self._save()
 
     def _tell(self, what: str, wid: str, limit: Limit, db: float):
+        if what == "loud":
+            limit.told = limit.loud_seconds
         self.bus.emit(Message(f"ovos.noise.{what}", {
             "id": wid, "db": round(db), "limit_db": limit.limit_db, "loud": limit.loud,
             "seconds": limit.loud_seconds if limit.loud else 0}, {"source": PLUGIN_ID}))

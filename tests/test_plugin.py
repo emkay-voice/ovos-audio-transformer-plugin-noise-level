@@ -120,6 +120,16 @@ def test_watching(make):
     assert len(p.sent) == n
 
 
+def test_not_said_to_be_loud_in_a_second_that_was_quiet(make):
+    p = make()
+    ask(p, "watch", id="me", limit_db=55)
+    hear(p, -40, 6)
+    hear(p, -65, 2)                              # the eighth second is due, but it is quiet
+    assert [m.data["seconds"] for m in p.sent[1:]] == [3]
+    hear(p, -40, 1)
+    assert [m.data["seconds"] for m in p.sent[1:]] == [3, 9]
+
+
 def test_levels_only_for_those_who_ask(make):
     p = make()
     ask(p, "watch", id="a", limit_db=55)
