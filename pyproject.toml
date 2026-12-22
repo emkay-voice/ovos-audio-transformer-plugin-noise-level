@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ovos-audio-transformer-plugin-noise-level"
+version = "0.1.0a1"
+description = "OpenVoiceOS audio transformer: how loud is it in the room, in decibels, and is it louder than it should be? Only loudness is measured, nothing recorded or sent. Made for Emkay, works on any OpenVoiceOS"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "emkay-voice"}]
+maintainers = [{name = "Andreas Lorensen"}]
+requires-python = ">=3.10"
+keywords = ["ovos", "openvoiceos", "plugin", "audio-transformer", "noise", "noise-level", "decibel", "sound-level-meter", "classroom", "privacy", "emkay"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "ovos-plugin-manager>=0.0.26",
+    "ovos-utils>=0.0.38",
+    "ovos-bus-client>=0.0.8",
+    "ovos-bus-names>=0.1.0a1",
+    "ovos-config>=0.0.12",
+    "numpy",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/emkay-voice/ovos-audio-transformer-plugin-noise-level"
+Issues = "https://github.com/emkay-voice/ovos-audio-transformer-plugin-noise-level/issues"
+Emkay = "https://github.com/emkay-voice/emkay"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-audio-transformer-plugin-noise-level/main/icon.png"
+
+[project.entry-points."opm.transformer.audio"]
+ovos-audio-transformer-plugin-noise-level = "ovos_audio_transformer_plugin_noise_level:NoiseLevelPlugin"
+
+[tool.setuptools]
+packages = ["ovos_audio_transformer_plugin_noise_level"]

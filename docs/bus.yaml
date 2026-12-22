@@ -1,0 +1,44 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.noise.calm:
+    when: it is calm again, after ovos.noise.loud
+    data: '{id, db, limit_db, loud: false, seconds: 0}'
+  ovos.noise.level:
+    when: once a second, to a watch that asked for levels
+    data: '{id, db, limit_db, loud, seconds}'
+  ovos.noise.loud:
+    when: it has been louder than a watch's limit for its hold seconds, and again every 5 seconds while it stays loud
+    data: '{id, db, limit_db, loud: true, seconds: how long it has been loud}'
+  ovos.noise.ready:
+    when: it starts – a skill that was watching asks again
+listens:
+  ovos.common_play.player.state:
+    does: doesn't measure while the media player plays
+  ovos.noise.calibrate:
+    does: learns what the last seconds were on a sound level meter
+    data: '{db: 20 to 120}'
+    reply: as ovos.noise.status, with error when it couldn't
+  ovos.noise.forget:
+    does: forgets the calibration and what the room sounds like
+    reply: as ovos.noise.status
+  ovos.noise.status:
+    does: answers how loud it is
+    reply: '{db, now_db, max_db, calibrated, paused, watching: [{id, limit_db, loud}]}'
+  ovos.noise.unwatch:
+    does: ends a watch
+    data: '{id}'
+    reply: as ovos.noise.status
+  ovos.noise.watch:
+    does: starts a watch, or changes the one with that id
+    data: '{id, limit_db, hold: seconds, levels: true for one message a second}'
+    reply: as ovos.noise.status, or {error}
+  recognizer_loop:audio_output_end:
+    does: measures again a moment after the device stopped speaking
+  recognizer_loop:audio_output_start:
+    does: doesn't measure while the device speaks
+  recognizer_loop:record_begin:
+    does: doesn't measure while a question is recorded
+  recognizer_loop:record_end:
+    does: measures again a moment after the question
